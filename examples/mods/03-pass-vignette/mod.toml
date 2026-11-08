@@ -1,0 +1,19 @@
+# Post-processing pass example (docs/mods/passes.md): a soft vignette on the finished frame.
+# This works in any game and needs no profile.
+id = "bine.example.vignette"
+name = "Vignette pass example"
+version = "1.0.0"
+authors = ["bine"]
+license = "GPL-2.0-or-later"
+api = 1
+description = "A soft vignette on the finished frame; works in any game."
+
+[[pass]]
+name = "vignette"
+order = 10
+point = "final"
+# params[0]: strength, inner radius, outer radius, unused.
+params = [0.35, 0.55, 1.0, 0.0,
+          0.0, 0.0, 0.0, 0.0,
+          0.0, 0.0, 0.0, 0.0,
+          0.0, 0.0, 0.0, 0.0]

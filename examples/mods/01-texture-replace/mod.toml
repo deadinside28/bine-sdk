@@ -1,0 +1,11 @@
+# Texture replacement example (docs/mods/textures.md).
+# The file in textures/ is a placeholder: its name is a key, and a key only matches the texture
+# whose guest mip 0, size and format produce the same name. Replace it with a key from
+# BB_TEX_DUMP=1 and an edited DDS/PNG of the same shape.
+id = "bine.example.texture"
+name = "Texture replace example"
+version = "1.0.0"
+authors = ["bine"]
+license = "GPL-2.0-or-later"
+api = 1
+description = "Placeholder texture replacement: rename the file to a key from BB_TEX_DUMP=1."

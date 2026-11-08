@@ -1,0 +1,11 @@
+# Lua hook example (docs/mods/lua.md): count calls of a Bloodborne function by its profile name
+# and log the count every five seconds. The callback only reads args; the game function runs
+# unchanged afterwards.
+id = "bine.example.lua"
+name = "Lua hook example"
+version = "1.0.0"
+authors = ["bine"]
+license = "GPL-2.0-or-later"
+api = 1
+games = ["CUSA03173"]
+description = "Counts analog_getter calls and writes the count to lua.log every five seconds."

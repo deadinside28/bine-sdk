@@ -1,0 +1,9 @@
+# Signed package example (docs/mods/packages.md): a tiny Lua mod whose mod.sig is present.
+# The signature is made with an example key. It is an integrity check, not an identity check.
+id = "bine.example.signed"
+name = "Signed package example"
+version = "1.0.0"
+authors = ["bine"]
+license = "GPL-2.0-or-later"
+api = 1
+description = "A minimal signed package: one Lua script that logs at load."

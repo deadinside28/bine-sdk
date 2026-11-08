@@ -1,0 +1,15 @@
+# Shader injection example (docs/mods/injections.md): a gentle sway of one vertex program,
+# named through the game profile instead of a hash. Needs BB_SHADER_V2=on.
+id = "bine.example.injection"
+name = "Injection sway example"
+version = "1.0.0"
+authors = ["bine"]
+license = "GPL-2.0-or-later"
+api = 1
+games = ["CUSA03173"]
+description = "Sways Bloodborne's grass vertex program (render.grass_vs) with a small sine."
+priority = 10
+
+# vec4 params[0]: x/y amplitude (fraction of w), z spatial frequency, w time frequency.
+[shader_inject]
+params = [0.02, 0.02, 4.0, 1.2]
