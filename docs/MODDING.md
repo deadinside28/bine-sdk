@@ -20,6 +20,7 @@ capabilities and the ready examples in [`examples/mods/`](../examples/mods/).
 | Game knowledge profiles (`profiles/<TITLE_ID>.toml`) | [mods/profiles.md](mods/profiles.md) |
 | Adding a game profile | [mods/adding-a-game-profile.md](mods/adding-a-game-profile.md) |
 | Packages (`mod-install.sh`) and `mod.sig` | [mods/packages.md](mods/packages.md) |
+| bine-sdk: HLE module macros, draw semantics, frame debugger, collect-logs | [DEV_SDK.md](DEV_SDK.md) |
 | Frame debugger (F8) | [mods/frame-debugger.md](mods/frame-debugger.md) |
 | FAQ | [mods/faq.md](mods/faq.md) |
 | Every `BB_*` variable | [ENVIRONMENT.md](ENVIRONMENT.md) |
