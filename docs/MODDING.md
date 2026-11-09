@@ -44,7 +44,7 @@ Older code comments point at sections of this file. They map like this:
 - `enabled.toml` keys are **folder names**. A package installed by `tools/mod-install.sh` is
   `mods/<id>/`, so its key is the package `id`; a folder copied by hand uses the folder name.
   The manifest `name` is display-only.
-- The mods API is version 1. A manifest without `api` means version 1. A newer build supports old
+- The mods API is version 2 (a manifest without `api` means version 1). A newer build supports old
   mods; a mod that asks for a newer API is skipped with a readable log line and the game starts.
 
 The old launcher-only loose mods (folders without `mod.toml`) still work and are described in
