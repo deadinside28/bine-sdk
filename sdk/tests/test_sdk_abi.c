@@ -48,6 +48,16 @@ static int check_abi_structs(void) {
     BineShaderStageDesc stage_desc;
     BineShaderArchiveScanCallbacks scan_cb;
     BineShaderFrontendVtable shader_vt;
+    BineCfgFlowInst cfg_flow;
+    BineShaderMemInfo shader_mem;
+    BineShaderMotionPlan motion_plan;
+    BineShaderUpscaleHints upscale_hints;
+    BineShaderResourceBinding shader_res;
+    BineShaderStageInterface stage_iface;
+    BineSpirvModuleOps spv_mod_ops;
+    BineSpirvBuilderOps spv_builder_ops;
+    BineSpirvCustomEmitterVtable spv_custom_vt;
+    BineSpirvEmitOptions spv_emit_opts;
 
     memset(&mod_info, 0, sizeof(mod_info));
     mod_info.struct_size = (uint32_t)sizeof(mod_info);
@@ -150,11 +160,16 @@ static int check_abi_structs(void) {
     if (log_sink.struct_size != 32u || env_ops.struct_size != 72u ||
         guest_mem.struct_size != 264u || game_hints.struct_size != 232u ||
         mod_host.struct_size != 192u || cmd_sink.struct_size != 64u ||
-        rt_svc.struct_size != 200u || sys_ops.struct_size != 136u || core_api.struct_size != 128u ||
+        rt_svc.struct_size != 200u || sys_ops.struct_size != 136u || core_api.struct_size != 152u ||
         img_desc.struct_size != 48u || frontend_mod.struct_size != 120u ||
         reg_model.struct_size != 216u || res_desc.struct_size != 56u ||
         stage_desc.struct_size != 272u || scan_cb.struct_size != 32u ||
-        shader_vt.struct_size != 56u) {
+        shader_vt.struct_size != 56u || sizeof(cfg_flow) != 112u ||
+        sizeof(shader_mem) != 56u || sizeof(motion_plan) != 48u ||
+        sizeof(upscale_hints) != 40u || sizeof(shader_res) != 80u ||
+        (sizeof(stage_iface) % 8u) != 0u || sizeof(spv_mod_ops) != 160u ||
+        sizeof(spv_builder_ops) != 752u || sizeof(spv_custom_vt) != 272u ||
+        sizeof(spv_emit_opts) != 88u) {
         fprintf(stderr, "frontend/shader ABI struct sizes mismatch\n");
         return 1;
     }
