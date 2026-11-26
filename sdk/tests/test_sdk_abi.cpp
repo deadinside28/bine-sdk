@@ -1,0 +1,38 @@
+// SPDX-FileCopyrightText: Copyright 2026 bine contributors
+// SPDX-License-Identifier: 0BSD
+//
+// C++20 ABI & reverse-order joint-header inclusion test for all 7 bine-sdk headers.
+#ifdef BINE_HAVE_VULKAN_HEADERS
+#include <bine/frame_pipeline_sdk.h>
+#include <bine/upscaler_backend_abi.h>
+#endif
+#include <bine/frame_plugin.h>
+#include <bine/sdk.h>
+#include <bine/mod_api.h>
+#include <bine/dev_inspector.h>
+#include <bine/dev_module.h>
+
+#include <cstdio>
+
+static_assert(sizeof(BineModApiInfo) == 16u);
+static_assert(sizeof(BineDrawSemanticInfo) == 48u);
+static_assert(sizeof(BineFrameImage) == 56u);
+static_assert(sizeof(BineUpscalerInputs) == 664u);
+static_assert(sizeof(BineUpscalerDispatchDesc) == 784u);
+static_assert(sizeof(BineRtDenoiserInputs) == 496u);
+static_assert(sizeof(BineRtDenoiserDispatchDesc) == 600u);
+static_assert(sizeof(BineFrameGenInputs) == 448u);
+static_assert(sizeof(BineFrameGenDispatchDesc) == 536u);
+static_assert(sizeof(BineFramePluginCaps) == 40u);
+static_assert(sizeof(BineFrameHostInfo) == 96u);
+static_assert(sizeof(BineFramePluginVtable) == 72u);
+
+int main() {
+    BineFramePluginCaps caps{};
+    bine_frame_plugin_caps_vtable_init(&caps);
+    if (caps.abi_version != BINE_FRAME_PLUGIN_ABI_VERSION) {
+        return 1;
+    }
+    std::printf("bine_sdk_abi_cxx_test (C++20): OK\n");
+    return 0;
+}
