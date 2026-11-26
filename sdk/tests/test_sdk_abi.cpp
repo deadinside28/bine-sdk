@@ -23,7 +23,7 @@ static_assert(sizeof(BineGuestMemoryOps) == 264u);
 static_assert(sizeof(BineGameHints) == 232u);
 static_assert(sizeof(BineModHostOps) == 192u);
 static_assert(sizeof(BineCommandSink) == 64u);
-static_assert(sizeof(BineRuntimeServices) == 176u);
+static_assert(sizeof(BineRuntimeServices) == 200u);
 static_assert(sizeof(BineCoreApi) == 120u);
 static_assert(sizeof(BineFrontendImageDesc) == 48u);
 static_assert(sizeof(BineFrontendModule) == 120u);
