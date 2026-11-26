@@ -4,7 +4,7 @@ id = "bine.example.vignette"
 name = "Vignette pass example"
 version = "1.0.0"
 authors = ["bine"]
-license = "GPL-2.0-or-later"
+license = "0BSD"
 api = 1
 description = "A soft vignette on the finished frame; works in any game."
 

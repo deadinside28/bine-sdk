@@ -6,6 +6,6 @@ id = "bine.example.texture"
 name = "Texture replace example"
 version = "1.0.0"
 authors = ["bine"]
-license = "GPL-2.0-or-later"
+license = "0BSD"
 api = 1
 description = "Placeholder texture replacement: rename the file to a key from BB_TEX_DUMP=1."
