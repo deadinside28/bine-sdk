@@ -98,6 +98,20 @@ if(BINE_SDK_BUILD_EXAMPLES)
         target_compile_options(minimal_frontend PRIVATE -Wall -Wextra -Werror)
     endif()
 
+    if(EXISTS "${BINE_EXAMPLES_DIR}/frontend_null/frontend_null.c")
+        add_library(bine_frontend_null SHARED "${BINE_EXAMPLES_DIR}/frontend_null/frontend_null.c")
+        target_link_libraries(bine_frontend_null PRIVATE bine::sdk)
+        set_target_properties(bine_frontend_null PROPERTIES
+            C_STANDARD 99
+            C_STANDARD_REQUIRED ON
+            C_EXTENSIONS OFF
+            C_VISIBILITY_PRESET hidden
+        )
+        if(NOT MSVC)
+            target_compile_options(bine_frontend_null PRIVATE -pedantic -Wall -Wextra -Werror)
+        endif()
+    endif()
+
     if(BINE_VULKAN_INCLUDE_DIR AND EXISTS "${BINE_EXAMPLES_DIR}/plugin_upscaler_passthrough/plugin.c")
         add_library(bine_plugin_upscaler_passthrough SHARED
             "${BINE_EXAMPLES_DIR}/plugin_upscaler_passthrough/plugin.c"
@@ -121,10 +135,13 @@ if(BINE_SDK_BUILD_TESTS)
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
 
     set(BINE_STANDALONE_HEADERS
+        base.h
         sdk.h
         mod_api.h
         dev_inspector.h
         dev_module.h
+        frontend.h
+        shader_frontend_abi.h
         frame_plugin.h
     )
     set(BINE_VULKAN_HEADERS
@@ -213,9 +230,19 @@ if(BINE_SDK_BUILD_TESTS)
         target_include_directories(bine_sdk_abi_cxx_test PRIVATE "${BINE_VULKAN_INCLUDE_DIR}")
     endif()
 
-    if(TARGET bine_plugin_upscaler_passthrough)
+    if(TARGET bine_plugin_upscaler_passthrough AND TARGET bine_frontend_null)
+        add_test(NAME sdk_abi_c99
+            COMMAND bine_sdk_abi_test
+                "$<TARGET_FILE:bine_plugin_upscaler_passthrough>"
+                "$<TARGET_FILE:bine_frontend_null>"
+        )
+    elseif(TARGET bine_plugin_upscaler_passthrough)
         add_test(NAME sdk_abi_c99
             COMMAND bine_sdk_abi_test "$<TARGET_FILE:bine_plugin_upscaler_passthrough>"
+        )
+    elseif(TARGET bine_frontend_null)
+        add_test(NAME sdk_abi_c99
+            COMMAND bine_sdk_abi_test "" "$<TARGET_FILE:bine_frontend_null>"
         )
     else()
         add_test(NAME sdk_abi_c99 COMMAND bine_sdk_abi_test)

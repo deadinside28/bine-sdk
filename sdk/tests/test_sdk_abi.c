@@ -1,12 +1,15 @@
 /* SPDX-FileCopyrightText: Copyright 2026 bine contributors
  * SPDX-License-Identifier: 0BSD
  *
- * C99 ABI & joint-header inclusion test for all 7 bine-sdk headers.
+ * C99 ABI & joint-header inclusion test for all bine-sdk headers.
  */
+#include <bine/base.h>
 #include <bine/sdk.h>
 #include <bine/mod_api.h>
 #include <bine/dev_inspector.h>
 #include <bine/dev_module.h>
+#include <bine/frontend.h>
+#include <bine/shader_frontend_abi.h>
 #include <bine/frame_plugin.h>
 #ifdef BINE_HAVE_VULKAN_HEADERS
 #include <bine/frame_pipeline_sdk.h>
@@ -29,6 +32,21 @@ static int check_abi_structs(void) {
     BineUpscalerDispatchDesc upscaler_desc;
     BineRtDenoiserDispatchDesc denoiser_desc;
     BineFrameGenDispatchDesc fg_desc;
+    BineLogSink log_sink;
+    BineEnvOps env_ops;
+    BineGuestMemoryOps guest_mem;
+    BineGameHints game_hints;
+    BineModHostOps mod_host;
+    BineCommandSink cmd_sink;
+    BineRuntimeServices rt_svc;
+    BineCoreApi core_api;
+    BineFrontendImageDesc img_desc;
+    BineFrontendModule frontend_mod;
+    BineShaderRegisterModel reg_model;
+    BineShaderResourceDesc res_desc;
+    BineShaderStageDesc stage_desc;
+    BineShaderArchiveScanCallbacks scan_cb;
+    BineShaderFrontendVtable shader_vt;
 
     memset(&mod_info, 0, sizeof(mod_info));
     mod_info.struct_size = (uint32_t)sizeof(mod_info);
@@ -109,6 +127,34 @@ static int check_abi_structs(void) {
     }
 #endif
 
+    bine_log_sink_init(&log_sink);
+    bine_env_ops_init(&env_ops);
+    bine_guest_memory_ops_init(&guest_mem);
+    bine_game_hints_init(&game_hints);
+    bine_mod_host_ops_init(&mod_host);
+    bine_command_sink_init(&cmd_sink);
+    bine_runtime_services_init(&rt_svc);
+    bine_core_api_init(&core_api);
+    bine_frontend_image_desc_init(&img_desc);
+    bine_frontend_module_init(&frontend_mod);
+    bine_shader_register_model_init(&reg_model);
+    bine_shader_resource_desc_init(&res_desc);
+    bine_shader_stage_desc_init(&stage_desc);
+    bine_shader_archive_scan_callbacks_init(&scan_cb);
+    bine_shader_frontend_vtable_init(&shader_vt);
+
+    if (log_sink.struct_size != 32u || env_ops.struct_size != 72u ||
+        guest_mem.struct_size != 264u || game_hints.struct_size != 232u ||
+        mod_host.struct_size != 192u || cmd_sink.struct_size != 64u ||
+        rt_svc.struct_size != 200u || core_api.struct_size != 120u ||
+        img_desc.struct_size != 48u || frontend_mod.struct_size != 120u ||
+        reg_model.struct_size != 216u || res_desc.struct_size != 56u ||
+        stage_desc.struct_size != 272u || scan_cb.struct_size != 32u ||
+        shader_vt.struct_size != 56u) {
+        fprintf(stderr, "frontend/shader ABI struct sizes mismatch\n");
+        return 1;
+    }
+
     return 0;
 }
 
@@ -157,6 +203,78 @@ static int check_example_plugin(const char *plugin_path) {
     dlclose(lib);
     return 0;
 }
+
+static int g_null_registered_mem = 0;
+static int g_null_registered_hints = 0;
+
+static int test_register_guest_memory(const BineGuestMemoryOps *ops) {
+    if (ops != NULL && ops->struct_size >= sizeof(BineGuestMemoryOps) &&
+        ops->tsc_frequency != NULL && ops->tsc_frequency() == 1000000000ULL) {
+        g_null_registered_mem = 1;
+        return 0;
+    }
+    return -1;
+}
+
+static int test_set_game_hints(const BineGameHints *hints) {
+    if (hints != NULL && hints->struct_size >= sizeof(BineGameHints) &&
+        (hints->flags & BINE_HINT_ACTIVE) != 0ull) {
+        g_null_registered_hints = 1;
+        return 0;
+    }
+    return -1;
+}
+
+static int check_example_frontend(const char *frontend_path) {
+    void *lib = dlopen(frontend_path, RTLD_NOW | RTLD_LOCAL);
+    union {
+        void *obj;
+        BineFrontendGetModuleFn fn;
+    } sym;
+    const BineFrontendModule *mod;
+    BineCoreApi core_api;
+    BineFrontendImageDesc img;
+
+    if (lib == NULL) {
+        fprintf(stderr, "dlopen(%s) failed: %s\n", frontend_path, dlerror());
+        return 1;
+    }
+    sym.obj = dlsym(lib, BINE_FRONTEND_ENTRY_SYMBOL);
+    if (sym.fn == NULL) {
+        fprintf(stderr, "dlsym(%s) missing\n", BINE_FRONTEND_ENTRY_SYMBOL);
+        dlclose(lib);
+        return 1;
+    }
+    mod = sym.fn(BINE_FRONTEND_ABI_VERSION);
+    if (mod == NULL || mod->abi_version != BINE_FRONTEND_ABI_VERSION ||
+        mod->struct_size < sizeof(BineFrontendModule) || mod->init == NULL ||
+        mod->shutdown == NULL || mod->load_image == NULL || mod->run == NULL) {
+        fprintf(stderr, "invalid BineFrontendModule in %s\n", frontend_path);
+        dlclose(lib);
+        return 1;
+    }
+    g_null_registered_mem = 0;
+    g_null_registered_hints = 0;
+    bine_core_api_init(&core_api);
+    core_api.register_guest_memory = test_register_guest_memory;
+    core_api.set_game_hints = test_set_game_hints;
+    if (mod->init(&core_api) != 0 || !g_null_registered_mem || !g_null_registered_hints) {
+        fprintf(stderr, "frontend_null init/registration failed\n");
+        dlclose(lib);
+        return 1;
+    }
+    bine_frontend_image_desc_init(&img);
+    img.title_id = "NULL0001";
+    if (mod->load_image(&img) != 0 || mod->run(0, NULL) != 0) {
+        fprintf(stderr, "frontend_null load_image/run failed\n");
+        mod->shutdown();
+        dlclose(lib);
+        return 1;
+    }
+    mod->shutdown();
+    dlclose(lib);
+    return 0;
+}
 #endif
 
 int main(int argc, char **argv) {
@@ -164,7 +282,10 @@ int main(int argc, char **argv) {
         return 1;
     }
 #if !defined(_WIN32)
-    if (argc > 1 && check_example_plugin(argv[1]) != 0) {
+    if (argc > 1 && argv[1][0] != '\0' && check_example_plugin(argv[1]) != 0) {
+        return 1;
+    }
+    if (argc > 2 && argv[2][0] != '\0' && check_example_frontend(argv[2]) != 0) {
         return 1;
     }
 #else
