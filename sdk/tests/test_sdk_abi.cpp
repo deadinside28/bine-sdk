@@ -7,12 +7,32 @@
 #include <bine/upscaler_backend_abi.h>
 #endif
 #include <bine/frame_plugin.h>
+#include <bine/shader_frontend_abi.h>
+#include <bine/frontend.h>
 #include <bine/sdk.h>
 #include <bine/mod_api.h>
 #include <bine/dev_inspector.h>
 #include <bine/dev_module.h>
+#include <bine/base.h>
 
 #include <cstdio>
+
+static_assert(sizeof(BineLogSink) == 32u);
+static_assert(sizeof(BineEnvOps) == 72u);
+static_assert(sizeof(BineGuestMemoryOps) == 264u);
+static_assert(sizeof(BineGameHints) == 232u);
+static_assert(sizeof(BineModHostOps) == 192u);
+static_assert(sizeof(BineCommandSink) == 64u);
+static_assert(sizeof(BineRuntimeServices) == 176u);
+static_assert(sizeof(BineCoreApi) == 120u);
+static_assert(sizeof(BineFrontendImageDesc) == 48u);
+static_assert(sizeof(BineFrontendModule) == 120u);
+static_assert(sizeof(BineShaderRegBankDesc) == 24u);
+static_assert(sizeof(BineShaderRegisterModel) == 216u);
+static_assert(sizeof(BineShaderResourceDesc) == 56u);
+static_assert(sizeof(BineShaderStageDesc) == 272u);
+static_assert(sizeof(BineShaderArchiveScanCallbacks) == 32u);
+static_assert(sizeof(BineShaderFrontendVtable) == 56u);
 
 static_assert(sizeof(BineModApiInfo) == 16u);
 static_assert(sizeof(BineDrawSemanticInfo) == 48u);
