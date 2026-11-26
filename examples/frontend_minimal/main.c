@@ -46,12 +46,14 @@ bool BineQueryDrawSemantics(uint64_t vs_hash, uint64_t ps_hash, BineDrawSemantic
         return false;
     }
     memset(out, 0, sizeof(*out));
+    out->struct_size = (uint32_t)sizeof(*out);
+    out->abi_version = BINE_DEV_INSPECTOR_ABI_VERSION;
     out->vs_hash = vs_hash;
     out->ps_hash = ps_hash;
     out->vs_role = BINE_VS_ROLE_SCENE3D;
     out->ps_role = BINE_PS_ROLE_OPAQUE;
     out->camera_layout = BINE_CAMERA_VIEW_PROJECTION4X4;
-    out->has_bone_palette = true;
+    out->has_bone_palette = 1u;
     out->num_descriptors = 4;
     out->surface_uv_sampler_mask = 0x1u;
     return true;

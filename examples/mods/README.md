@@ -40,9 +40,9 @@ Bloodborne. Start Bloodborne with `BB_SHADER_V2=on` for the injection.
   exists to show the folder and the key format.
 - `05-package-signed/mod.sig` is signed with an example key. It is not a secret and it proves
   nothing about an author; it shows the format and exercises `--require-signed`. See
-  [Packages](../docs/mods/packages.md#signature-mod-sig).
+  [Packages](../../docs/mods/packages.md#signature-mod-sig).
 - The manifests are package-shaped, but the folders also work as loose mod folders. `name` is
   display-only; `enabled.toml` uses the folder name (or the `id` when the installer creates
   `mods/<id>/`).
 
-The documentation for each feature is in [`docs/mods/`](../docs/mods/README.md).
+The documentation for each feature is in [`docs/mods/`](../../docs/mods/README.md).

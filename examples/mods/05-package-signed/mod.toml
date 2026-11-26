@@ -4,6 +4,6 @@ id = "bine.example.signed"
 name = "Signed package example"
 version = "1.0.0"
 authors = ["bine"]
-license = "GPL-2.0-or-later"
+license = "0BSD"
 api = 1
 description = "A minimal signed package: one Lua script that logs at load."

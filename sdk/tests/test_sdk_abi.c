@@ -1,0 +1,176 @@
+/* SPDX-FileCopyrightText: Copyright 2026 bine contributors
+ * SPDX-License-Identifier: 0BSD
+ *
+ * C99 ABI & joint-header inclusion test for all 7 bine-sdk headers.
+ */
+#include <bine/sdk.h>
+#include <bine/mod_api.h>
+#include <bine/dev_inspector.h>
+#include <bine/dev_module.h>
+#include <bine/frame_plugin.h>
+#ifdef BINE_HAVE_VULKAN_HEADERS
+#include <bine/frame_pipeline_sdk.h>
+#include <bine/upscaler_backend_abi.h>
+#endif
+
+#include <stdio.h>
+#include <string.h>
+
+#if !defined(_WIN32)
+#include <dlfcn.h>
+#endif
+
+static int check_abi_structs(void) {
+    BineModApiInfo mod_info;
+    BineDrawSemanticInfo draw_info;
+    BineDevHostApi host_api;
+    BineFramePluginCaps caps;
+    BineFrameHostInfo frame_host;
+    BineUpscalerDispatchDesc upscaler_desc;
+    BineRtDenoiserDispatchDesc denoiser_desc;
+    BineFrameGenDispatchDesc fg_desc;
+
+    memset(&mod_info, 0, sizeof(mod_info));
+    mod_info.struct_size = (uint32_t)sizeof(mod_info);
+    mod_info.abi_version = BINE_MOD_API_INFO_ABI_VERSION;
+    mod_info.api_version = BINE_MOD_API_VERSION;
+    mod_info.api_min = BINE_MOD_API_MIN;
+    if (mod_info.struct_size != 16u || mod_info.api_version < mod_info.api_min) {
+        fprintf(stderr, "mod_info mismatch\n");
+        return 1;
+    }
+
+    memset(&draw_info, 0, sizeof(draw_info));
+    draw_info.struct_size = (uint32_t)sizeof(draw_info);
+    draw_info.abi_version = BINE_DEV_INSPECTOR_ABI_VERSION;
+    if (draw_info.struct_size != 48u || offsetof(BineDrawSemanticInfo, vs_hash) != 8u) {
+        fprintf(stderr, "BineDrawSemanticInfo layout mismatch\n");
+        return 1;
+    }
+
+    memset(&host_api, 0, sizeof(host_api));
+    host_api.struct_size = (uint32_t)sizeof(host_api);
+    host_api.abi_version = BINE_DEV_MODULE_ABI_VERSION;
+    if (host_api.struct_size != (uint32_t)(8u + 3u * sizeof(void *))) {
+        fprintf(stderr, "BineDevHostApi layout mismatch\n");
+        return 1;
+    }
+
+    bine_frame_plugin_caps_vtable_init(&caps);
+    bine_frame_host_info_init(&frame_host);
+    bine_upscaler_dispatch_desc_init(&upscaler_desc);
+    bine_rt_denoiser_dispatch_desc_init(&denoiser_desc);
+    bine_frame_gen_dispatch_desc_init(&fg_desc);
+
+    if (caps.struct_size != 40u || frame_host.struct_size != 96u ||
+        upscaler_desc.struct_size != 784u || upscaler_desc.inputs.struct_size != 664u ||
+        denoiser_desc.struct_size != 600u || denoiser_desc.inputs.struct_size != 496u ||
+        fg_desc.struct_size != 536u || fg_desc.inputs.struct_size != 448u) {
+        fprintf(stderr, "frame_plugin struct sizes mismatch\n");
+        return 1;
+    }
+
+    /* Role bit and dispatch flag alignment checks. */
+    if (BINE_FRAME_ROLE_UPSCALER != 1u || BINE_FRAME_ROLE_FRAME_GEN != 2u ||
+        BINE_FRAME_ROLE_RT_DENOISER != 4u || BINE_FRAME_ROLE_TAA != 8u) {
+        fprintf(stderr, "role bit alignment mismatch\n");
+        return 1;
+    }
+    if (BINE_FRAME_DISPATCH_IN_RENDER_PASS != (1u << 7)) {
+        fprintf(stderr, "IN_RENDER_PASS flag bit mismatch\n");
+        return 1;
+    }
+
+#ifdef BINE_HAVE_VULKAN_HEADERS
+    if (BINE_FRAME_EVAL_EXECUTED != (BineFrameEvalStatus)BINE_UPSCALER_RESULT_EXECUTED ||
+        BINE_FRAME_EVAL_FALLBACK_NATIVE != (BineFrameEvalStatus)BINE_UPSCALER_RESULT_FALLBACK ||
+        BINE_FRAME_EVAL_ERROR != (BineFrameEvalStatus)BINE_UPSCALER_RESULT_ERROR) {
+        fprintf(stderr, "eval status alignment mismatch\n");
+        return 1;
+    }
+    if ((uint32_t)BINE_FRAME_DISPATCH_IN_RENDER_PASS != (uint32_t)BINE_FRAME_FLAG_IN_RENDER_PASS) {
+        fprintf(stderr, "IN_RENDER_PASS vs frame_pipeline_sdk mismatch\n");
+        return 1;
+    }
+    {
+        bine_upscaler_dispatch_t udispatch;
+        bine_upscaler_dispatch_init(&udispatch);
+        udispatch.frame_index = 0x12345678u;
+        udispatch.frame_index_u64 = 0x0000000312345678ULL;
+        if (bine_upscaler_dispatch_frame_index(&udispatch) != 0x0000000312345678ULL) {
+            fprintf(stderr, "64-bit frame_index helper mismatch\n");
+            return 1;
+        }
+        udispatch.struct_size = (uint32_t)offsetof(bine_upscaler_dispatch_t, frame_index_u64);
+        if (bine_upscaler_dispatch_frame_index(&udispatch) != 0x12345678ULL) {
+            fprintf(stderr, "v1 32-bit frame_index fallback mismatch\n");
+            return 1;
+        }
+    }
+#endif
+
+    return 0;
+}
+
+#if !defined(_WIN32)
+static int check_example_plugin(const char *plugin_path) {
+    void *lib = dlopen(plugin_path, RTLD_NOW | RTLD_LOCAL);
+    union {
+        void *obj;
+        BineFramePluginGetVtableFn fn;
+    } sym;
+    const BineFramePluginVtable *vt;
+    BineFramePluginCaps caps;
+    BineUpscalerDispatchDesc desc;
+
+    if (lib == NULL) {
+        fprintf(stderr, "dlopen(%s) failed: %s\n", plugin_path, dlerror());
+        return 1;
+    }
+    sym.obj = dlsym(lib, BINE_FRAME_PLUGIN_ENTRY_POINT);
+    if (sym.fn == NULL) {
+        fprintf(stderr, "dlsym(%s) missing\n", BINE_FRAME_PLUGIN_ENTRY_POINT);
+        dlclose(lib);
+        return 1;
+    }
+    vt = sym.fn();
+    if (vt == NULL || vt->abi_version != BINE_FRAME_PLUGIN_ABI_VERSION ||
+        vt->struct_size < sizeof(BineFramePluginVtable) || vt->query_caps == NULL ||
+        vt->dispatch_upscaler == NULL) {
+        fprintf(stderr, "invalid vtable in %s\n", plugin_path);
+        dlclose(lib);
+        return 1;
+    }
+    bine_frame_plugin_caps_vtable_init(&caps);
+    if (vt->query_caps(&caps) != 0 || (caps.roles & BINE_FRAME_ROLE_UPSCALER) == 0u) {
+        fprintf(stderr, "query_caps failed in %s\n", plugin_path);
+        dlclose(lib);
+        return 1;
+    }
+    /* Dispatch with null command buffer should safely return ERROR without crashing. */
+    bine_upscaler_dispatch_desc_init(&desc);
+    if (vt->dispatch_upscaler(NULL, &desc) != BINE_FRAME_EVAL_ERROR) {
+        fprintf(stderr, "unexpected dispatch result on null state\n");
+        dlclose(lib);
+        return 1;
+    }
+    dlclose(lib);
+    return 0;
+}
+#endif
+
+int main(int argc, char **argv) {
+    if (check_abi_structs() != 0) {
+        return 1;
+    }
+#if !defined(_WIN32)
+    if (argc > 1 && check_example_plugin(argv[1]) != 0) {
+        return 1;
+    }
+#else
+    (void)argc;
+    (void)argv;
+#endif
+    printf("bine_sdk_abi_test (C99): OK\n");
+    return 0;
+}
