@@ -39,6 +39,7 @@ static int check_abi_structs(void) {
     BineModHostOps mod_host;
     BineCommandSink cmd_sink;
     BineRuntimeServices rt_svc;
+    BineHostSystemOps sys_ops;
     BineCoreApi core_api;
     BineFrontendImageDesc img_desc;
     BineFrontendModule frontend_mod;
@@ -134,7 +135,10 @@ static int check_abi_structs(void) {
     bine_mod_host_ops_init(&mod_host);
     bine_command_sink_init(&cmd_sink);
     bine_runtime_services_init(&rt_svc);
+    bine_host_system_ops_init(&sys_ops);
+    bine_host_system_ops_init(&sys_ops);
     bine_core_api_init(&core_api);
+    core_api.system_ops = &sys_ops;
     bine_frontend_image_desc_init(&img_desc);
     bine_frontend_module_init(&frontend_mod);
     bine_shader_register_model_init(&reg_model);
@@ -146,7 +150,7 @@ static int check_abi_structs(void) {
     if (log_sink.struct_size != 32u || env_ops.struct_size != 72u ||
         guest_mem.struct_size != 264u || game_hints.struct_size != 232u ||
         mod_host.struct_size != 192u || cmd_sink.struct_size != 64u ||
-        rt_svc.struct_size != 200u || core_api.struct_size != 120u ||
+        rt_svc.struct_size != 200u || sys_ops.struct_size != 136u || core_api.struct_size != 128u ||
         img_desc.struct_size != 48u || frontend_mod.struct_size != 120u ||
         reg_model.struct_size != 216u || res_desc.struct_size != 56u ||
         stage_desc.struct_size != 272u || scan_cb.struct_size != 32u ||
@@ -232,6 +236,7 @@ static int check_example_frontend(const char *frontend_path) {
         BineFrontendGetModuleFn fn;
     } sym;
     const BineFrontendModule *mod;
+    BineHostSystemOps sys_ops;
     BineCoreApi core_api;
     BineFrontendImageDesc img;
 
@@ -255,7 +260,9 @@ static int check_example_frontend(const char *frontend_path) {
     }
     g_null_registered_mem = 0;
     g_null_registered_hints = 0;
+    bine_host_system_ops_init(&sys_ops);
     bine_core_api_init(&core_api);
+    core_api.system_ops = &sys_ops;
     core_api.register_guest_memory = test_register_guest_memory;
     core_api.set_game_hints = test_set_game_hints;
     if (mod->init(&core_api) != 0 || !g_null_registered_mem || !g_null_registered_hints) {
