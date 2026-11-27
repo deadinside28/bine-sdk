@@ -226,11 +226,13 @@ static int synth_translate_to_ir(const void *code_bytes, uint64_t code_size, uin
             mem.index_arg = BINE_SHADER_NO_ARG;
             mem.offset_arg = BINE_SHADER_NO_ARG;
             mem.soffset_arg = BINE_SHADER_NO_ARG;
-            mem.resource_arg = BINE_SHADER_NO_ARG;
+            mem.resource_arg = 1u;
             mem.sampler_arg = BINE_SHADER_NO_ARG;
             mem.atomic_op = (uint8_t)BINE_SHADER_ATOMIC_ADD;
             mem.return_old = 1u;
+            mem.resource_slot_plus1 = (src1 < 255u) ? (uint8_t)(src1 + 1u) : 0u;
             mem.group = src1;
+            mem.flags = (uint32_t)BINE_IR_MEM_OFFEN;
 
             args[0] = emit_entry_reg(api, ctx->ir, 16u + (src0 & 31u), BINE_SHADER_TYPE_U32, 0u);
             args[1] = emit_entry_reg(api, ctx->ir, src1 & 15u, BINE_SHADER_TYPE_U32, 1u);
@@ -251,7 +253,7 @@ static int synth_translate_to_ir(const void *code_bytes, uint64_t code_size, uin
         bine_shader_resource_desc_init(&out_resources[0]);
         out_resources[0].slot = atomic_slot;
         out_resources[0].kind = (uint32_t)BINE_SHADER_RESOURCE_STORAGE_BUF;
-        out_resources[0].usage_mask = (uint32_t)BINE_IR_MEM_ACCESS_ATOMIC;
+        out_resources[0].usage_mask = (uint32_t)BINE_SHADER_USAGE_ATOMIC;
         *out_resource_count = 1u;
     }
 
