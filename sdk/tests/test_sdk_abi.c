@@ -181,7 +181,7 @@ static int check_abi_structs(void) {
         reg_model.struct_size != 216u || res_desc.struct_size != 56u ||
         stage_desc.struct_size != 272u || scan_cb.struct_size != 32u ||
         shader_vt.struct_size != 56u || sizeof(cfg_flow) != 112u ||
-        sizeof(shader_mem) != 56u || sizeof(motion_plan) != 48u ||
+        sizeof(shader_mem) != 60u || sizeof(motion_plan) != 48u ||
         sizeof(upscale_hints) != 40u || sizeof(shader_res) != 80u ||
         (sizeof(stage_iface) % 8u) != 0u || sizeof(spv_mod_ops) != 160u ||
         sizeof(spv_builder_ops) != 752u || sizeof(spv_custom_vt) != 272u ||
@@ -313,6 +313,63 @@ static int check_example_frontend(const char *frontend_path) {
     dlclose(lib);
     return 0;
 }
+
+static int check_example_shader_frontend(const char *shader_frontend_path) {
+    void *lib = dlopen(shader_frontend_path, RTLD_NOW | RTLD_LOCAL);
+    union {
+        void *obj;
+        BineShaderFrontendGetVtableFn fn;
+    } sym;
+    const BineShaderFrontendVtable *vt;
+    BineShaderRegisterModel reg_model;
+    BineShaderStageDesc stage_desc;
+    const uint8_t synth_code[16] = {
+        0x00u, 0x00u, 0x01u, 0x01u, /* FSIN r1, r0 */
+        0x00u, 0x01u, 0x02u, 0x02u, /* FCOS r2, r1 */
+        0x00u, 0x02u, 0x03u, 0x03u, /* ATOMIC_ADD r3, r2, slot0 */
+        0x00u, 0x00u, 0x00u, 0x04u  /* END */
+    };
+
+    if (lib == NULL) {
+        fprintf(stderr, "dlopen(%s) failed: %s\n", shader_frontend_path, dlerror());
+        return 1;
+    }
+    sym.obj = dlsym(lib, BINE_SHADER_FRONTEND_ENTRY_SYMBOL);
+    if (sym.fn == NULL) {
+        fprintf(stderr, "dlsym(%s) missing\n", BINE_SHADER_FRONTEND_ENTRY_SYMBOL);
+        dlclose(lib);
+        return 1;
+    }
+    vt = sym.fn();
+    if (vt == NULL || vt->abi_version != BINE_SHADER_FRONTEND_ABI_VERSION ||
+        vt->struct_size < sizeof(BineShaderFrontendVtable) || vt->frontend_name == NULL ||
+        vt->get_register_model == NULL || vt->describe_stage == NULL ||
+        vt->translate_to_ir == NULL) {
+        fprintf(stderr, "invalid BineShaderFrontendVtable in %s\n", shader_frontend_path);
+        dlclose(lib);
+        return 1;
+    }
+    bine_shader_register_model_init(&reg_model);
+    if (vt->get_register_model(32u, &reg_model) == 0 || reg_model.native_wave_size != 32u ||
+        reg_model.exec_var != BINE_SHADER_FRONTEND_INVALID_VAR || reg_model.bank_count != 2u ||
+        reg_model.total_vars != 48u) {
+        fprintf(stderr, "shader_frontend_minimal get_register_model failed\n");
+        dlclose(lib);
+        return 1;
+    }
+    bine_shader_stage_desc_init(&stage_desc);
+    if (vt->describe_stage(synth_code, (uint64_t)sizeof(synth_code),
+                           (uint32_t)BINE_SHADER_STAGE_COMPUTE, &stage_desc) == 0 ||
+        stage_desc.stage != (uint32_t)BINE_SHADER_STAGE_COMPUTE || stage_desc.wave_size != 32u ||
+        stage_desc.program_hash == 0u ||
+        stage_desc.register_model.exec_var != BINE_SHADER_FRONTEND_INVALID_VAR) {
+        fprintf(stderr, "shader_frontend_minimal describe_stage failed\n");
+        dlclose(lib);
+        return 1;
+    }
+    dlclose(lib);
+    return 0;
+}
 #endif
 
 int main(int argc, char **argv) {
@@ -324,6 +381,9 @@ int main(int argc, char **argv) {
         return 1;
     }
     if (argc > 2 && argv[2][0] != '\0' && check_example_frontend(argv[2]) != 0) {
+        return 1;
+    }
+    if (argc > 3 && argv[3][0] != '\0' && check_example_shader_frontend(argv[3]) != 0) {
         return 1;
     }
 #else

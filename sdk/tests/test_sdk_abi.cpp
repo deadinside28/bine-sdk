@@ -43,7 +43,7 @@ static_assert(sizeof(BineCfgBlockInfo) == 32u);
 static_assert(sizeof(BineCfgTreeSummary) == 24u);
 static_assert(sizeof(BineCfgExecLiftStats) == 48u);
 static_assert(sizeof(BineShaderValueInfo) == 24u);
-static_assert(sizeof(BineShaderMemInfo) == 56u);
+static_assert(sizeof(BineShaderMemInfo) == 60u);
 static_assert(sizeof(BineShaderInstInfo) == 32u);
 static_assert(sizeof(BineShaderPhiInfo) == 24u);
 static_assert(sizeof(BineShaderIrBlockInfo) == 32u);
