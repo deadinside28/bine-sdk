@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 bine contributors
 // SPDX-License-Identifier: 0BSD
 //
-// C++20 ABI & reverse-order joint-header inclusion test for all 7 bine-sdk headers.
+// C++20 ABI & reverse-order joint-header inclusion test for all 10 bine-sdk headers.
 #ifdef BINE_HAVE_VULKAN_HEADERS
 #include <bine/frame_pipeline_sdk.h>
 #include <bine/upscaler_backend_abi.h>
@@ -74,6 +74,7 @@ static_assert(sizeof(BineShaderFrontendVtable) == 56u);
 
 static_assert(sizeof(BineModApiInfo) == 16u);
 static_assert(sizeof(BineDrawSemanticInfo) == 48u);
+static_assert(sizeof(BineDevHostApi) == 32u);
 static_assert(sizeof(BineFrameImage) == 56u);
 static_assert(sizeof(BineUpscalerInputs) == 664u);
 static_assert(sizeof(BineUpscalerDispatchDesc) == 784u);
@@ -82,8 +83,14 @@ static_assert(sizeof(BineRtDenoiserDispatchDesc) == 600u);
 static_assert(sizeof(BineFrameGenInputs) == 448u);
 static_assert(sizeof(BineFrameGenDispatchDesc) == 536u);
 static_assert(sizeof(BineFramePluginCaps) == 40u);
+static_assert(sizeof(BineFramePluginVkExtensions) == 32u);
 static_assert(sizeof(BineFrameHostInfo) == 96u);
-static_assert(sizeof(BineFramePluginVtable) == 72u);
+static_assert(sizeof(BineFramePluginVtable) == 80u);
+#ifdef BINE_HAVE_VULKAN_HEADERS
+static_assert(sizeof(bine_upscaler_host_v1_t) == 80u);
+static_assert(sizeof(bine_upscaler_backend_v1_t) == 48u);
+static_assert(sizeof(bine_frame_host_v1_t) == 96u);
+#endif
 
 int main() {
     BineFramePluginCaps caps{};
