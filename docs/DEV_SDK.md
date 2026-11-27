@@ -88,7 +88,7 @@ created is unknown (`false`). Call it from any thread.
    with a ghost points at motion history; a `[Skinned]` one at the bone palette.
 2. **Hide / Isolate** the draw to confirm it, **Export mod template** to get its hashes and
    textures into a mod folder, and name its shaders in `shaders/<hash>.vs.inject.glsl` to test a
-   fix without rebuilding ([injections.md](mods/injections.md)).
+   fix without rebuilding ([injections.md](https://github.com/deadinside28/bine-ps4/blob/main/docs/mods/injections.md)).
 3. For a missing system function, write the stub above and iterate with `BB_DEV_MODULES`.
 4. Hit **Collect logs** (below) and attach the archive to the issue.
 
