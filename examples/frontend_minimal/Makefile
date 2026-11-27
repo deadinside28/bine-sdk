@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: Copyright 2026 bine contributors
+# SPDX-License-Identifier: 0BSD
 CC ?= cc
 CFLAGS ?= -std=c99 -O2 -Wall -Wextra -Werror
 CPPFLAGS ?= -I../../include
