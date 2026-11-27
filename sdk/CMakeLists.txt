@@ -128,6 +128,13 @@ if(BINE_SDK_BUILD_EXAMPLES)
             target_compile_options(bine_plugin_upscaler_passthrough PRIVATE -pedantic -Wall -Wextra -Werror)
         endif()
     endif()
+
+    if(EXISTS "${BINE_EXAMPLES_DIR}/shader_frontend_minimal/CMakeLists.txt")
+        add_subdirectory(
+            "${BINE_EXAMPLES_DIR}/shader_frontend_minimal"
+            "${CMAKE_CURRENT_BINARY_DIR}/examples/shader_frontend_minimal"
+        )
+    endif()
 endif()
 
 if(BINE_SDK_BUILD_TESTS)
@@ -232,23 +239,24 @@ if(BINE_SDK_BUILD_TESTS)
         target_include_directories(bine_sdk_abi_cxx_test PRIVATE "${BINE_VULKAN_INCLUDE_DIR}")
     endif()
 
-    if(TARGET bine_plugin_upscaler_passthrough AND TARGET bine_frontend_null)
-        add_test(NAME sdk_abi_c99
-            COMMAND bine_sdk_abi_test
-                "$<TARGET_FILE:bine_plugin_upscaler_passthrough>"
-                "$<TARGET_FILE:bine_frontend_null>"
-        )
-    elseif(TARGET bine_plugin_upscaler_passthrough)
-        add_test(NAME sdk_abi_c99
-            COMMAND bine_sdk_abi_test "$<TARGET_FILE:bine_plugin_upscaler_passthrough>"
-        )
-    elseif(TARGET bine_frontend_null)
-        add_test(NAME sdk_abi_c99
-            COMMAND bine_sdk_abi_test "" "$<TARGET_FILE:bine_frontend_null>"
-        )
-    else()
-        add_test(NAME sdk_abi_c99 COMMAND bine_sdk_abi_test)
+    set(BINE_ABI_TEST_ARG1 "")
+    set(BINE_ABI_TEST_ARG2 "")
+    set(BINE_ABI_TEST_ARG3 "")
+    if(TARGET bine_plugin_upscaler_passthrough)
+        set(BINE_ABI_TEST_ARG1 "$<TARGET_FILE:bine_plugin_upscaler_passthrough>")
     endif()
+    if(TARGET bine_frontend_null)
+        set(BINE_ABI_TEST_ARG2 "$<TARGET_FILE:bine_frontend_null>")
+    endif()
+    if(TARGET bine_shader_frontend_minimal)
+        set(BINE_ABI_TEST_ARG3 "$<TARGET_FILE:bine_shader_frontend_minimal>")
+    endif()
+    add_test(NAME sdk_abi_c99
+        COMMAND bine_sdk_abi_test
+            "${BINE_ABI_TEST_ARG1}"
+            "${BINE_ABI_TEST_ARG2}"
+            "${BINE_ABI_TEST_ARG3}"
+    )
     add_test(NAME sdk_abi_cxx20 COMMAND bine_sdk_abi_cxx_test)
 
     if(TARGET frontend_minimal)
