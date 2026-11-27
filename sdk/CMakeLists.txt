@@ -1,11 +1,10 @@
 # SPDX-FileCopyrightText: Copyright 2026 bine contributors
 # SPDX-License-Identifier: 0BSD
 cmake_minimum_required(VERSION 3.16)
-project(bine_sdk VERSION 0.1.0 LANGUAGES C CXX)
+project(bine_sdk VERSION 0.1.0 LANGUAGES C)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
-include(CheckCSourceCompiles)
 
 option(BINE_SDK_BUILD_TESTS "Build and register CTest ABI/tooling tests" ON)
 option(BINE_SDK_BUILD_EXAMPLES "Build standalone SDK examples" ON)
@@ -25,6 +24,7 @@ else()
 endif()
 
 add_library(bine_sdk INTERFACE)
+set_target_properties(bine_sdk PROPERTIES EXPORT_NAME sdk)
 add_library(bine::sdk ALIAS bine_sdk)
 target_include_directories(bine_sdk INTERFACE
     $<BUILD_INTERFACE:${BINE_SDK_ROOT}/include>
@@ -49,7 +49,7 @@ configure_package_config_file(
 write_basic_package_version_file(
     "${CMAKE_CURRENT_BINARY_DIR}/BineSdkConfigVersion.cmake"
     VERSION "${PROJECT_VERSION}"
-    COMPATIBILITY SameMajorVersion
+    COMPATIBILITY SameMinorVersion
 )
 install(FILES
     "${CMAKE_CURRENT_BINARY_DIR}/BineSdkConfig.cmake"
@@ -131,6 +131,8 @@ if(BINE_SDK_BUILD_EXAMPLES)
 endif()
 
 if(BINE_SDK_BUILD_TESTS)
+    enable_language(CXX)
+    include(CheckCSourceCompiles)
     enable_testing()
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
 

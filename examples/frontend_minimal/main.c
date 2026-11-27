@@ -41,9 +41,9 @@ void bine_dev_log_stub(const char *module, const char *symbol) {
     printf("[host-stub] stub called: %s::%s\n", module, symbol);
 }
 
-bool BineQueryDrawSemantics(uint64_t vs_hash, uint64_t ps_hash, BineDrawSemanticInfo *out) {
+uint32_t BineQueryDrawSemantics(uint64_t vs_hash, uint64_t ps_hash, BineDrawSemanticInfo *out) {
     if (!out) {
-        return false;
+        return 0u;
     }
     memset(out, 0, sizeof(*out));
     out->struct_size = (uint32_t)sizeof(*out);
@@ -56,7 +56,7 @@ bool BineQueryDrawSemantics(uint64_t vs_hash, uint64_t ps_hash, BineDrawSemantic
     out->has_bone_palette = 1u;
     out->num_descriptors = 4;
     out->surface_uv_sampler_mask = 0x1u;
-    return true;
+    return 1u;
 }
 
 size_t BineFormatDrawBadges(const BineDrawSemanticInfo *info, char *out, size_t cap) {
@@ -85,7 +85,7 @@ int main(void) {
 
     BineDrawSemanticInfo info;
     char badges[128] = {0};
-    bool ok = BineQueryDrawSemantics(0x1122334455667788ULL, 0x8877665544332211ULL, &info);
+    uint32_t ok = BineQueryDrawSemantics(0x1122334455667788ULL, 0x8877665544332211ULL, &info);
     if (ok) {
         BineFormatDrawBadges(&info, badges, sizeof(badges));
     }

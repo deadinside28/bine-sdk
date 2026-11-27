@@ -28,6 +28,7 @@ static int check_abi_structs(void) {
     BineDrawSemanticInfo draw_info;
     BineDevHostApi host_api;
     BineFramePluginCaps caps;
+    BineFramePluginVkExtensions vk_exts;
     BineFrameHostInfo frame_host;
     BineUpscalerDispatchDesc upscaler_desc;
     BineRtDenoiserDispatchDesc denoiser_desc;
@@ -76,22 +77,28 @@ static int check_abi_structs(void) {
         fprintf(stderr, "BineDrawSemanticInfo layout mismatch\n");
         return 1;
     }
+    {
+        uint32_t (*query_fn)(uint64_t, uint64_t, BineDrawSemanticInfo *) = BineQueryDrawSemantics;
+        (void)query_fn;
+    }
 
     memset(&host_api, 0, sizeof(host_api));
     host_api.struct_size = (uint32_t)sizeof(host_api);
     host_api.abi_version = BINE_DEV_MODULE_ABI_VERSION;
-    if (host_api.struct_size != (uint32_t)(8u + 3u * sizeof(void *))) {
+    if (host_api.struct_size != 32u) {
         fprintf(stderr, "BineDevHostApi layout mismatch\n");
         return 1;
     }
 
     bine_frame_plugin_caps_vtable_init(&caps);
+    bine_frame_plugin_vk_extensions_init(&vk_exts);
     bine_frame_host_info_init(&frame_host);
     bine_upscaler_dispatch_desc_init(&upscaler_desc);
     bine_rt_denoiser_dispatch_desc_init(&denoiser_desc);
     bine_frame_gen_dispatch_desc_init(&fg_desc);
 
-    if (caps.struct_size != 40u || frame_host.struct_size != 96u ||
+    if (caps.struct_size != 40u || vk_exts.struct_size != 32u || frame_host.struct_size != 96u ||
+        BINE_FRAME_PLUGIN_VTABLE_MIN_V1_SIZE != 72u || sizeof(BineFramePluginVtable) != 80u ||
         upscaler_desc.struct_size != 784u || upscaler_desc.inputs.struct_size != 664u ||
         denoiser_desc.struct_size != 600u || denoiser_desc.inputs.struct_size != 496u ||
         fg_desc.struct_size != 536u || fg_desc.inputs.struct_size != 448u) {
@@ -115,6 +122,11 @@ static int check_abi_structs(void) {
         BINE_FRAME_EVAL_FALLBACK_NATIVE != (BineFrameEvalStatus)BINE_UPSCALER_RESULT_FALLBACK ||
         BINE_FRAME_EVAL_ERROR != (BineFrameEvalStatus)BINE_UPSCALER_RESULT_ERROR) {
         fprintf(stderr, "eval status alignment mismatch\n");
+        return 1;
+    }
+    if (sizeof(bine_upscaler_host_v1_t) != 80u || sizeof(bine_upscaler_backend_v1_t) != 48u ||
+        sizeof(bine_frame_host_v1_t) != 96u) {
+        fprintf(stderr, "upscaler/frame_pipeline_sdk host struct sizes mismatch\n");
         return 1;
     }
     if ((uint32_t)BINE_FRAME_DISPATCH_IN_RENDER_PASS != (uint32_t)BINE_FRAME_FLAG_IN_RENDER_PASS) {
@@ -157,6 +169,10 @@ static int check_abi_structs(void) {
     bine_shader_archive_scan_callbacks_init(&scan_cb);
     bine_shader_frontend_vtable_init(&shader_vt);
 
+    if (BINE_SET_UPSCALER_EXTENDED_CAP == 0u) {
+        fprintf(stderr, "BINE_SET_UPSCALER_EXTENDED_CAP mismatch\n");
+        return 1;
+    }
     if (log_sink.struct_size != 32u || env_ops.struct_size != 72u ||
         guest_mem.struct_size != 264u || game_hints.struct_size != 232u ||
         mod_host.struct_size != 192u || cmd_sink.struct_size != 64u ||
@@ -200,7 +216,7 @@ static int check_example_plugin(const char *plugin_path) {
     }
     vt = sym.fn();
     if (vt == NULL || vt->abi_version != BINE_FRAME_PLUGIN_ABI_VERSION ||
-        vt->struct_size < sizeof(BineFramePluginVtable) || vt->query_caps == NULL ||
+        vt->struct_size < BINE_FRAME_PLUGIN_VTABLE_MIN_V1_SIZE || vt->query_caps == NULL ||
         vt->dispatch_upscaler == NULL) {
         fprintf(stderr, "invalid vtable in %s\n", plugin_path);
         dlclose(lib);
