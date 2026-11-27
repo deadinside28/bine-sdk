@@ -50,12 +50,26 @@ write_basic_package_version_file(
     "${CMAKE_CURRENT_BINARY_DIR}/BineSdkConfigVersion.cmake"
     VERSION "${PROJECT_VERSION}"
     COMPATIBILITY SameMinorVersion
+    ARCH_INDEPENDENT
 )
 install(FILES
     "${CMAKE_CURRENT_BINARY_DIR}/BineSdkConfig.cmake"
     "${CMAKE_CURRENT_BINARY_DIR}/BineSdkConfigVersion.cmake"
     DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/BineSdk"
 )
+
+if(IS_ABSOLUTE "${CMAKE_INSTALL_LIBDIR}")
+    set(_bine_pc_dir "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
+else()
+    set(_bine_pc_dir "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}/pkgconfig")
+endif()
+if(IS_ABSOLUTE "${CMAKE_INSTALL_INCLUDEDIR}")
+    set(_bine_inc_dir "${CMAKE_INSTALL_INCLUDEDIR}")
+else()
+    set(_bine_inc_dir "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_INCLUDEDIR}")
+endif()
+file(RELATIVE_PATH BINE_SDK_PC_PREFIX_REL "${_bine_pc_dir}" "${CMAKE_INSTALL_PREFIX}")
+file(RELATIVE_PATH BINE_SDK_PC_INCLUDEDIR_REL "${_bine_pc_dir}" "${_bine_inc_dir}")
 
 configure_file(
     "${CMAKE_CURRENT_SOURCE_DIR}/bine-sdk.pc.in"
@@ -86,7 +100,9 @@ if(BINE_SDK_BUILD_EXAMPLES)
             C_STANDARD_REQUIRED ON
             C_EXTENSIONS OFF
         )
-        target_compile_options(frontend_minimal PRIVATE -Wall -Wextra -Werror)
+        if(NOT MSVC)
+            target_compile_options(frontend_minimal PRIVATE -Wall -Wextra -Werror)
+        endif()
 
         add_library(minimal_frontend SHARED "${BINE_EXAMPLES_DIR}/frontend_minimal/main.c")
         target_link_libraries(minimal_frontend PRIVATE bine::sdk)
@@ -95,7 +111,9 @@ if(BINE_SDK_BUILD_EXAMPLES)
             C_STANDARD_REQUIRED ON
             C_EXTENSIONS OFF
         )
-        target_compile_options(minimal_frontend PRIVATE -Wall -Wextra -Werror)
+        if(NOT MSVC)
+            target_compile_options(minimal_frontend PRIVATE -Wall -Wextra -Werror)
+        endif()
     endif()
 
     if(EXISTS "${BINE_EXAMPLES_DIR}/frontend_null/frontend_null.c")
@@ -124,7 +142,7 @@ if(BINE_SDK_BUILD_EXAMPLES)
             C_EXTENSIONS OFF
             C_VISIBILITY_PRESET hidden
         )
-        if(NOT WIN32)
+        if(NOT MSVC)
             target_compile_options(bine_plugin_upscaler_passthrough PRIVATE -pedantic -Wall -Wextra -Werror)
         endif()
     endif()
@@ -217,7 +235,9 @@ if(BINE_SDK_BUILD_TESTS)
         C_STANDARD_REQUIRED ON
         C_EXTENSIONS OFF
     )
-    target_compile_options(bine_sdk_abi_test PRIVATE -pedantic -Wall -Wextra -Werror)
+    if(NOT MSVC)
+        target_compile_options(bine_sdk_abi_test PRIVATE -pedantic -Wall -Wextra -Werror)
+    endif()
     if(BINE_VULKAN_INCLUDE_DIR)
         target_compile_definitions(bine_sdk_abi_test PRIVATE BINE_HAVE_VULKAN_HEADERS=1)
         target_include_directories(bine_sdk_abi_test PRIVATE "${BINE_VULKAN_INCLUDE_DIR}")
@@ -233,7 +253,9 @@ if(BINE_SDK_BUILD_TESTS)
         CXX_STANDARD_REQUIRED ON
         CXX_EXTENSIONS OFF
     )
-    target_compile_options(bine_sdk_abi_cxx_test PRIVATE -Wall -Wextra -Werror)
+    if(NOT MSVC)
+        target_compile_options(bine_sdk_abi_cxx_test PRIVATE -Wall -Wextra -Werror)
+    endif()
     if(BINE_VULKAN_INCLUDE_DIR)
         target_compile_definitions(bine_sdk_abi_cxx_test PRIVATE BINE_HAVE_VULKAN_HEADERS=1)
         target_include_directories(bine_sdk_abi_cxx_test PRIVATE "${BINE_VULKAN_INCLUDE_DIR}")

@@ -1,7 +1,9 @@
-prefix=${pcfiledir}/../..
+# SPDX-FileCopyrightText: Copyright 2026 bine contributors
+# SPDX-License-Identifier: 0BSD
+prefix=${pcfiledir}/@BINE_SDK_PC_PREFIX_REL@
 exec_prefix=${prefix}
-libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
-includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+libdir=${pcfiledir}/..
+includedir=${pcfiledir}/@BINE_SDK_PC_INCLUDEDIR_REL@
 
 Name: bine-sdk
 Description: Zero-Clause BSD C99 ABI headers and tools for bine frontends, plugins, and mods

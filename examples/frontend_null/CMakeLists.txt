@@ -3,16 +3,12 @@
 cmake_minimum_required(VERSION 3.16)
 project(bine_example_frontend_null VERSION 0.1.0 LANGUAGES C)
 
-add_library(bine_frontend_null SHARED frontend_null.c)
-
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../../include/bine/frontend.h")
-    target_include_directories(bine_frontend_null PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../include")
-elseif(TARGET bine::sdk)
-    target_link_libraries(bine_frontend_null PRIVATE bine::sdk)
-else()
-    find_package(BineSdk REQUIRED)
-    target_link_libraries(bine_frontend_null PRIVATE bine::sdk)
+if(NOT TARGET bine::sdk)
+    find_package(BineSdk CONFIG REQUIRED)
 endif()
+
+add_library(bine_frontend_null SHARED frontend_null.c)
+target_link_libraries(bine_frontend_null PRIVATE bine::sdk)
 
 set_target_properties(bine_frontend_null PROPERTIES
     C_STANDARD 99
