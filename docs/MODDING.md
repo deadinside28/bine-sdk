@@ -39,7 +39,7 @@ Older code comments point at sections of this file. They map like this:
 | "Post-processing passes (mods SDK)" | [Passes](https://github.com/deadinside28/bine-ps4/blob/main/docs/mods/passes.md) |
 | "Lua hooks (mods SDK)" | [Lua hooks](https://github.com/deadinside28/bine-ps4/blob/main/docs/mods/lua.md) |
 
-## Two rules that are easy to get wrong
+## Two rules that are often confused
 
 - `enabled.toml` keys are **folder names**. A package installed by `tools/mod-install.sh` is
   `mods/<id>/`, so its key is the package `id`; a folder copied by hand uses the folder name.

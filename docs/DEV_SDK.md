@@ -81,7 +81,7 @@ if (BineQueryDrawSemantics(vs_hash, ps_hash, &info)) {
 `surface_uv_sampler_mask`; `cs_hash` is zero (compute is not part of a draw). A pair that was never
 created is unknown (`false`). Call it from any thread.
 
-## Bringing up a shader or HLE problem in minutes
+## Debugging a shader or HLE problem
 
 1. Reproduce with `BB_SHADER_V2=on`, open F8, capture, click the wrong object (**Pick**), and read
    the badges: a `[Translucent]` draw that disappears points at blending; an `[Instanced]` draw
