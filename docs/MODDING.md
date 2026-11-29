@@ -23,7 +23,7 @@ capabilities and the ready examples in [`examples/mods/`](../examples/mods/).
 | bine-sdk: HLE module macros, draw semantics, frame debugger, collect-logs | [DEV_SDK.md](DEV_SDK.md) |
 | Frame debugger (F8) | [mods/frame-debugger.md](https://github.com/deadinside28/bine-ps4/blob/main/docs/mods/frame-debugger.md) |
 | FAQ | [mods/faq.md](https://github.com/deadinside28/bine-ps4/blob/main/docs/mods/faq.md) |
-| Every `BB_*` variable | [ENVIRONMENT.md](https://github.com/deadinside28/bine/blob/main/docs/ENVIRONMENT.md) |
+| Every `BB_*` variable | [ENVIRONMENT.md](https://github.com/deadinside28/bine-ps4/blob/main/docs/ENVIRONMENT.md) |
 
 ## Section names used by code comments
 
@@ -48,4 +48,4 @@ Older code comments point at sections of this file. They map like this:
   mods; a mod that asks for a newer API is skipped with a readable log line and the game starts.
 
 The old launcher-only loose mods (folders without `mod.toml`) still work and are described in
-[MODS.md](https://github.com/deadinside28/bine/blob/main/docs/MODS.md). The runtime applies manifest mods after the launcher's merge.
+[mods/manifest.md](https://github.com/deadinside28/bine-ps4/blob/main/docs/mods/manifest.md). The runtime applies manifest mods after the launcher's merge.
