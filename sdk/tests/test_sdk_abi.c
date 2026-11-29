@@ -99,7 +99,7 @@ static int check_abi_structs(void) {
 
     if (caps.struct_size != 40u || vk_exts.struct_size != 32u || frame_host.struct_size != 96u ||
         BINE_FRAME_PLUGIN_VTABLE_MIN_V1_SIZE != 72u || sizeof(BineFramePluginVtable) != 80u ||
-        upscaler_desc.struct_size != 784u || upscaler_desc.inputs.struct_size != 664u ||
+        upscaler_desc.struct_size != 840u || upscaler_desc.inputs.struct_size != 664u ||
         denoiser_desc.struct_size != 600u || denoiser_desc.inputs.struct_size != 496u ||
         fg_desc.struct_size != 536u || fg_desc.inputs.struct_size != 448u) {
         fprintf(stderr, "frame_plugin struct sizes mismatch\n");
