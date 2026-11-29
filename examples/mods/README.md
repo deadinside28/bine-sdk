@@ -46,3 +46,10 @@ Bloodborne. Start Bloodborne with `BB_SHADER_V2=on` for the injection.
   `mods/<id>/`).
 
 The documentation for each feature is in [`docs/mods/`](https://github.com/deadinside28/bine-ps4/blob/main/docs/mods/README.md).
+
+## Test fixtures
+
+The runtime's mod tests use a second set of small mods kept here so that they are readable and
+reusable: `example-sdk-lua`, `grass-sway`, `grass-trample`, `post-vignette` (an installable
+package with a full-screen pass) and `shader-sway` (an injection named by a program hash). They are
+the same files as `tests/mods` in bine-ps4; the tests read that copy, these are for readers.
