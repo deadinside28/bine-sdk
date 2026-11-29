@@ -16,6 +16,7 @@
 #include <bine/base.h>
 
 #include <cstdio>
+#include <type_traits>
 
 static_assert(sizeof(BineLogSink) == 32u);
 static_assert(sizeof(BineEnvOps) == 72u);
@@ -75,6 +76,10 @@ static_assert(sizeof(BineShaderFrontendVtable) == 56u);
 
 static_assert(sizeof(BineModApiInfo) == 16u);
 static_assert(sizeof(BineDrawSemanticInfo) == 48u);
+/* Hard signature check on every C++ compiler, including MSVC, where the C
+ * test's incompatible-pointer diagnostic is not promoted to an error. */
+static_assert(std::is_same_v<decltype(&BineQueryDrawSemantics),
+                             uint32_t (*)(uint64_t, uint64_t, BineDrawSemanticInfo *)>);
 static_assert(sizeof(BineDevHostApi) == 32u);
 static_assert(sizeof(BineFrameImage) == 56u);
 static_assert(sizeof(BineUpscalerInputs) == 664u);
