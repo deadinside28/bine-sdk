@@ -77,10 +77,16 @@ static int check_abi_structs(void) {
         fprintf(stderr, "BineDrawSemanticInfo layout mismatch\n");
         return 1;
     }
-    {
-        uint32_t (*query_fn)(uint64_t, uint64_t, BineDrawSemanticInfo *) = BineQueryDrawSemantics;
-        (void)query_fn;
-    }
+    /* Check the signature at compile time without an ODR use: comparing the
+     * function pointer with a pointer to the expected function type is a
+     * constraint violation unless the types are compatible, and sizeof keeps
+     * the whole expression unevaluated (no linker reference at -O0). */
+    BINE_STATIC_ASSERT(
+        sizeof(((uint32_t (*)(uint64_t, uint64_t, BineDrawSemanticInfo *))0 ==
+                &BineQueryDrawSemantics)
+                   ? 1
+                   : 0) == sizeof(int),
+        "BineQueryDrawSemantics signature mismatch");
 
     memset(&host_api, 0, sizeof(host_api));
     host_api.struct_size = (uint32_t)sizeof(host_api);
