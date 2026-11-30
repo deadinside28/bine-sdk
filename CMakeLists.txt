@@ -114,6 +114,11 @@ if(BINE_SDK_BUILD_EXAMPLES)
         if(NOT MSVC)
             target_compile_options(minimal_frontend PRIVATE -Wall -Wextra -Werror)
         endif()
+        if(APPLE)
+            # bine_dev_register_module / bine_dev_log_stub are provided by the host process that
+            # loads the module. ELF allows that by default; Mach-O needs it spelled out.
+            target_link_options(minimal_frontend PRIVATE "LINKER:-undefined,dynamic_lookup")
+        endif()
     endif()
 
     if(EXISTS "${BINE_EXAMPLES_DIR}/frontend_null/frontend_null.c")
@@ -176,16 +181,24 @@ if(BINE_SDK_BUILD_TESTS)
         upscaler_backend_abi.h
     )
 
+    # Each header is checked through a one-line translation unit that includes it, as a real
+    # consumer would. Compiling the header itself as the main file (-x c header.h) makes Clang
+    # report every unused static inline helper under -Wunused-function, which GCC does not.
+    set(BINE_HEADER_TU_DIR "${CMAKE_CURRENT_BINARY_DIR}/header_tests")
+    foreach(hdr IN LISTS BINE_STANDALONE_HEADERS BINE_VULKAN_HEADERS)
+        file(WRITE "${BINE_HEADER_TU_DIR}/${hdr}.c" "#include <bine/${hdr}>\n")
+    endforeach()
+
     foreach(hdr IN LISTS BINE_STANDALONE_HEADERS)
         add_test(NAME "header_c99_${hdr}"
             COMMAND "${CMAKE_C_COMPILER}" -std=c99 -pedantic -Wall -Wextra -Werror
                 "-I${BINE_SDK_ROOT}/include" -fsyntax-only -x c
-                "${BINE_SDK_ROOT}/include/bine/${hdr}"
+                "${BINE_HEADER_TU_DIR}/${hdr}.c"
         )
         add_test(NAME "header_cxx20_${hdr}"
             COMMAND "${CMAKE_CXX_COMPILER}" -std=c++20 -Wall -Wextra -Werror
                 "-I${BINE_SDK_ROOT}/include" -fsyntax-only -x c++
-                "${BINE_SDK_ROOT}/include/bine/${hdr}"
+                "${BINE_HEADER_TU_DIR}/${hdr}.c"
         )
     endforeach()
 
@@ -194,12 +207,12 @@ if(BINE_SDK_BUILD_TESTS)
             add_test(NAME "header_c99_${hdr}"
                 COMMAND "${CMAKE_C_COMPILER}" -std=c99 -pedantic -Wall -Wextra -Werror
                     "-I${BINE_SDK_ROOT}/include" "-I${BINE_VULKAN_INCLUDE_DIR}"
-                    -fsyntax-only -x c "${BINE_SDK_ROOT}/include/bine/${hdr}"
+                    -fsyntax-only -x c "${BINE_HEADER_TU_DIR}/${hdr}.c"
             )
             add_test(NAME "header_cxx20_${hdr}"
                 COMMAND "${CMAKE_CXX_COMPILER}" -std=c++20 -Wall -Wextra -Werror
                     "-I${BINE_SDK_ROOT}/include" "-I${BINE_VULKAN_INCLUDE_DIR}"
-                    -fsyntax-only -x c++ "${BINE_SDK_ROOT}/include/bine/${hdr}"
+                    -fsyntax-only -x c++ "${BINE_HEADER_TU_DIR}/${hdr}.c"
             )
         endforeach()
     endif()
@@ -214,7 +227,7 @@ if(BINE_SDK_BUILD_TESTS)
             add_test(NAME "header_m32_c99_${hdr}"
                 COMMAND "${CMAKE_C_COMPILER}" -m32 -std=c99 -pedantic -Wall -Wextra -Werror
                     "-I${BINE_SDK_ROOT}/include" -fsyntax-only -x c
-                    "${BINE_SDK_ROOT}/include/bine/${hdr}"
+                    "${BINE_HEADER_TU_DIR}/${hdr}.c"
             )
         endforeach()
         if(BINE_VULKAN_INCLUDE_DIR)
@@ -222,7 +235,7 @@ if(BINE_SDK_BUILD_TESTS)
                 add_test(NAME "header_m32_c99_${hdr}"
                     COMMAND "${CMAKE_C_COMPILER}" -m32 -std=c99 -pedantic -Wall -Wextra -Werror
                         "-I${BINE_SDK_ROOT}/include" "-I${BINE_VULKAN_INCLUDE_DIR}"
-                        -fsyntax-only -x c "${BINE_SDK_ROOT}/include/bine/${hdr}"
+                        -fsyntax-only -x c "${BINE_HEADER_TU_DIR}/${hdr}.c"
                 )
             endforeach()
         endif()
