@@ -170,6 +170,7 @@ if(BINE_SDK_BUILD_TESTS)
         frontend.h
         shader_frontend_abi.h
         gpu_vulkan_abi.h
+        gpu_resources_abi.h
         gpu_upscale_abi.h
         frame_plugin.h
     )
@@ -203,6 +204,18 @@ if(BINE_SDK_BUILD_TESTS)
                 -DBINE_GPU_VULKAN_ABI_INCLUDE_VULKAN=1
                 "-I${BINE_SDK_ROOT}/include" "-I${BINE_VULKAN_INCLUDE_DIR}"
                 -fsyntax-only -x c++ "${BINE_SDK_ROOT}/include/bine/gpu_vulkan_abi.h"
+        )
+        add_test(NAME "header_c99_vulkan_gpu_resources_abi.h"
+            COMMAND "${CMAKE_C_COMPILER}" -std=c99 -pedantic -Wall -Wextra -Werror
+                -DBINE_GPU_RESOURCES_ABI_INCLUDE_VULKAN=1
+                "-I${BINE_SDK_ROOT}/include" "-I${BINE_VULKAN_INCLUDE_DIR}"
+                -fsyntax-only -x c "${BINE_SDK_ROOT}/include/bine/gpu_resources_abi.h"
+        )
+        add_test(NAME "header_cxx20_vulkan_gpu_resources_abi.h"
+            COMMAND "${CMAKE_CXX_COMPILER}" -std=c++20 -Wall -Wextra -Werror
+                -DBINE_GPU_RESOURCES_ABI_INCLUDE_VULKAN=1
+                "-I${BINE_SDK_ROOT}/include" "-I${BINE_VULKAN_INCLUDE_DIR}"
+                -fsyntax-only -x c++ "${BINE_SDK_ROOT}/include/bine/gpu_resources_abi.h"
         )
         add_test(NAME "header_c99_vulkan_gpu_upscale_abi.h"
             COMMAND "${CMAKE_C_COMPILER}" -std=c99 -pedantic -Wall -Wextra -Werror
@@ -306,6 +319,22 @@ if(BINE_SDK_BUILD_TESTS)
             "${BINE_ABI_TEST_ARG3}"
     )
     add_test(NAME sdk_abi_cxx20 COMMAND bine_sdk_abi_cxx_test)
+
+    add_executable(bine_gpu_resources_abi_test "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_gpu_resources_abi.c")
+    target_link_libraries(bine_gpu_resources_abi_test PRIVATE bine::sdk)
+    set_target_properties(bine_gpu_resources_abi_test PROPERTIES
+        C_STANDARD 99
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(NOT MSVC)
+        target_compile_options(bine_gpu_resources_abi_test PRIVATE -pedantic -Wall -Wextra -Werror)
+    endif()
+    if(BINE_VULKAN_INCLUDE_DIR)
+        target_compile_definitions(bine_gpu_resources_abi_test PRIVATE BINE_HAVE_VULKAN_HEADERS=1)
+        target_include_directories(bine_gpu_resources_abi_test PRIVATE "${BINE_VULKAN_INCLUDE_DIR}")
+    endif()
+    add_test(NAME gpu_resources_abi_c99 COMMAND bine_gpu_resources_abi_test)
 
     add_executable(bine_gpu_vulkan_abi_test "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_gpu_vulkan_abi.c")
     target_link_libraries(bine_gpu_vulkan_abi_test PRIVATE bine::sdk)
