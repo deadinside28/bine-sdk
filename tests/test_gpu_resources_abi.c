@@ -61,7 +61,7 @@ static int verify_gpu_resources_abi_init_and_layouts(void) {
     bine_gpu_chunk_epoch_config_init(&ce_cfg);
     bine_gpu_chunk_epoch_ops_init(&ce_ops);
     bine_gpu_chunk_epoch_shared_state_init(&ce_shared);
-    if (tick_ops.struct_size != 40u || ce_cfg.struct_size != 32u || ce_ops.struct_size != 24u ||
+    if (tick_ops.struct_size != 40u || ce_cfg.struct_size != 32u || ce_ops.struct_size != 32u ||
         ce_shared.struct_size != 64u || ce_cfg.mode != (uint32_t)BINE_GPU_CHUNK_EPOCH_ON ||
         ce_cfg.gate_enabled != 1u || ce_shared.trap_change_epoch != 1u) {
         fprintf(stderr, "ChunkEpoch / TickOps init mismatch\n");
@@ -87,7 +87,7 @@ static int verify_gpu_resources_abi_init_and_layouts(void) {
     bine_gpu_fault_buffer_config_init(&fault_cfg);
     if (buf_cfg.struct_size != 64u || ext_buf_cfg.struct_size != 48u ||
         buf_state.struct_size != 64u || stream_cfg.struct_size != 64u ||
-        stream_cfg.tick_ops.struct_size != 40u || stream_map.struct_size != 48u ||
+        stream_cfg.tick_ops.struct_size != 40u || stream_map.struct_size != 56u ||
         fault_cfg.struct_size != 32u || fault_cfg.page_bits != 12u ||
         fault_cfg.max_faults != 1024u) {
         fprintf(stderr, "Buffer / Stream / Fault init mismatch\n");
@@ -132,7 +132,7 @@ static int verify_gpu_resources_abi_init_and_layouts(void) {
     }
 
     bine_gpu_resources_api_init(&res_api);
-    if (res_api.struct_size != 728u || bine_gpu_resources_api_usable(&res_api) != 0) {
+    if (res_api.struct_size != 744u || bine_gpu_resources_api_usable(&res_api) != 0) {
         fprintf(stderr, "BineGpuResourcesApi usability guard mismatch\n");
         return 1;
     }
