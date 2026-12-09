@@ -9,6 +9,7 @@
 #include <bine/frame_plugin.h>
 #include <bine/shader_frontend_abi.h>
 #include <bine/frontend.h>
+#include <bine/gpu_upscale_abi.h>
 #include <bine/sdk.h>
 #include <bine/mod_api.h>
 #include <bine/dev_inspector.h>
@@ -97,6 +98,51 @@ static_assert(sizeof(bine_upscaler_host_v1_t) == 80u);
 static_assert(sizeof(bine_upscaler_backend_v1_t) == 48u);
 static_assert(sizeof(bine_frame_host_v1_t) == 96u);
 #endif
+
+static_assert(sizeof(BineUpscaleSyncOps) == 160u);
+static_assert(sizeof(BineUpscaleImageDesc) == 48u);
+static_assert(sizeof(BineDlssFeatureDesc) == 32u);
+static_assert(sizeof(BineDlssEvalDesc) == 224u);
+static_assert(sizeof(BineDlssFrameGenDesc) == 32u);
+static_assert(sizeof(BineDlssFrameGenEvalDesc) == 528u);
+static_assert(sizeof(BineFsr411Config) == 40u);
+static_assert(sizeof(BineFsr411FrameDesc) == 248u);
+static_assert(sizeof(BineFsr4FrameDesc) == 264u);
+static_assert(sizeof(BineFgAmdFrameDesc) == 344u);
+static_assert(sizeof(BineVbaoAoPassDesc) == 256u);
+static_assert(sizeof(BineVbaoDebugViewDesc) == 120u);
+static_assert(sizeof(BineCameraPoseDesc) == 128u);
+static_assert(sizeof(BineCameraMotionRecordDesc) == 48u);
+static_assert(sizeof(BineCameraOverlayDesc) == 48u);
+static_assert(sizeof(BineUpscaleStageHints) == 48u);
+static_assert(sizeof(BineUpscaleDrawStateDesc) == 24u);
+static_assert(sizeof(BineObjectMotionConfig) == 40u);
+static_assert(sizeof(BineObjectMotionDrawDesc) == 112u);
+static_assert(sizeof(BineObjectMotionTargetOut) == 40u);
+static_assert(sizeof(BineSceneNativeImageDesc) == 72u);
+static_assert(sizeof(BineSceneViewDesc) == 40u);
+static_assert(sizeof(BineSceneTargetOut) == 40u);
+static_assert(sizeof(BineFrameGenSceneDesc) == 432u);
+static_assert(sizeof(BineFrameGenOutputDesc) == 88u);
+static_assert(sizeof(BineUpscalerConfig) == 40u);
+static_assert(sizeof(BineUpscalerRuntimeParams) == 64u);
+static_assert(sizeof(BineUpscalerHdrRunDesc) == 192u);
+static_assert(sizeof(BineUpscalerScaledRunDesc) == 208u);
+static_assert(sizeof(BineUpscalerUiOnlyDesc) == 128u);
+static_assert(sizeof(BineDumpImageDesc) == 48u);
+static_assert(sizeof(BineImageDiffImageDesc) == 32u);
+static_assert(sizeof(BineImageDiffMetrics) == 64u);
+static_assert(sizeof(BineCapHeaderDesc) == 32u);
+static_assert(sizeof(BineCapRecordDesc) == 112u);
+static_assert(sizeof(BineTraceHeaderDesc) == 32u);
+static_assert(sizeof(BineTraceEnvDesc) == 56u);
+static_assert(sizeof(BineTraceFrameDesc) == 88u);
+static_assert(sizeof(BineTraceRefImageDesc) == 56u);
+static_assert(sizeof(BineTraceFileDesc) == 48u);
+static_assert(sizeof(BineFsr4StatusOut) == 48u);
+static_assert(sizeof(BineFrameGenStatusOut) == 56u);
+static_assert(sizeof(BineUpscalerStatusOut) == 64u);
+static_assert(sizeof(BineGpuUpscaleApi) == 1512u);
 
 int main() {
     BineFramePluginCaps caps{};
