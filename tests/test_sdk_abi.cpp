@@ -64,7 +64,7 @@ static_assert(sizeof(BineShaderTableLayout) == 44u);
 static_assert(sizeof(BineGplStateCacheKey) == 32u);
 static_assert(sizeof(BineSpirvModuleOps) == 160u);
 static_assert(sizeof(BineSpirvBuilderOps) == 752u);
-static_assert(sizeof(BineSpirvCustomEmitterVtable) == 272u);
+static_assert(offsetof(BineSpirvCustomEmitterVtable, try_read_clip_plane_word) == 272u);
 static_assert(sizeof(BineSpirvEmitOptions) == 88u);
 static_assert(sizeof(BineFrontendImageDesc) == 48u);
 static_assert(sizeof(BineFrontendModule) == 120u);

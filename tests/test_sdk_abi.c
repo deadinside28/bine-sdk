@@ -190,7 +190,7 @@ static int check_abi_structs(void) {
         sizeof(shader_mem) != 60u || sizeof(motion_plan) != 48u ||
         sizeof(upscale_hints) != 40u || sizeof(shader_res) != 80u ||
         (sizeof(stage_iface) % 8u) != 0u || sizeof(spv_mod_ops) != 160u ||
-        sizeof(spv_builder_ops) != 752u || sizeof(spv_custom_vt) != 272u ||
+        sizeof(spv_builder_ops) != 752u || sizeof(spv_custom_vt) != 288u ||
         sizeof(spv_emit_opts) != 88u) {
         fprintf(stderr, "frontend/shader ABI struct sizes mismatch\n");
         return 1;
