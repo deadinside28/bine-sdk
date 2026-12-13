@@ -163,6 +163,48 @@ static int verify_gpu_render_abi_init_and_layouts(void) {
         return 1;
     }
 
+    {
+        BineGpuGplConfig gcfg;
+        BineGpuGplCacheKey ckey;
+        BineGpuGplPreRasterKey prk;
+        bine_gpu_gpl_config_init(&gcfg);
+        gcfg.statics_ext_enabled = (uint32_t)BINE_GPU_GPL_CONFIG_STATICS_EXT;
+        bine_gpu_gpl_config_set_eds3_pre_raster(&gcfg, 1);
+        if (bine_gpu_gpl_config_eds3_pre_raster_enabled(&gcfg) != 1 ||
+            (gcfg.statics_ext_enabled & (uint32_t)BINE_GPU_GPL_CONFIG_STATICS_EXT) == 0u) {
+            return 1;
+        }
+        bine_gpu_gpl_config_set_eds3_pre_raster(&gcfg, 0);
+        if (bine_gpu_gpl_config_eds3_pre_raster_enabled(&gcfg) != 0 ||
+            bine_gpu_gpl_config_eds3_pre_raster_enabled(NULL) != 0) {
+            return 1;
+        }
+        bine_gpu_gpl_cache_key_init(&ckey);
+        ckey.header_flags = (uint32_t)BINE_GPU_GPL_CACHE_FLAG_DYNAMIC_TOPOLOGY |
+                            (uint32_t)BINE_GPU_GPL_CACHE_FLAG_EDS3_PRE_RASTER;
+        if (ckey.header_flags != 3u) {
+            return 1;
+        }
+        bine_gpu_gpl_pre_raster_key_init(&prk);
+        prk.vs_hash = 0x1122334455667788ULL;
+        prk.gs_hash = 0x99AABBCCDDEEFF00ULL;
+        prk.patch_control_points = 4u;
+        prk.polygon_mode = 1u;
+        prk.provoking_vertex = 1u;
+        prk.negative_one_to_one = 1u;
+        prk.depth_clip_enable = 0u;
+        prk.depth_clamp_enable = 1u;
+        bine_gpu_gpl_pre_raster_key_normalize_eds3(NULL);
+        bine_gpu_gpl_pre_raster_key_normalize_eds3(&prk);
+        if (prk.polygon_mode != 0u || prk.provoking_vertex != 0u ||
+            prk.negative_one_to_one != 0u || prk.depth_clip_enable != 1u ||
+            prk.depth_clamp_enable != 0u || prk.vs_hash != 0x1122334455667788ULL ||
+            prk.gs_hash != 0x99AABBCCDDEEFF00ULL || prk.patch_control_points != 4u ||
+            (BINE_VK_FEAT_DYNAMIC_POLYGON_MODE & BINE_VK_FEAT_DYNAMIC_PROVOKING_VERTEX) != 0ULL) {
+            return 1;
+        }
+    }
+
 #ifdef BINE_HAVE_VULKAN_HEADERS
     /* Verify handle compatibility with `<vulkan/vulkan.h>`. */
     {
