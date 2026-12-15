@@ -1,6 +1,6 @@
 # `bine-sdk` — Публичный C99 ABI, SDK фронтендов и модов (`0BSD`)
 
-> **English version:** [README.md](README.md)
+> **English version:** [README.md](README.md) · **Discord:** https://discord.gg/hgdauHFrM
 
 `bine-sdk` — публичный интерфейсный репозиторий экосистемы `bine` под разрешительной лицензией (`0BSD`). Он имеет **ноль зависимостей** от `bine` и `bine-ps4` и задаёт стабильную границу C99 ABI между ядром, платформенными фронтендами, модулями разработчиков и модами.
 
@@ -38,6 +38,10 @@
 | [DeepSeek](https://github.com/deepseek-ai) / [OpenAI Codex](https://github.com/apps/chatgpt-codex-connector) | Реализация и инструменты тестирования |
 
 Подробнее: [AUTHORS.md](AUTHORS.md).
+
+## Сообщество
+
+- **Discord:** https://discord.gg/hgdauHFrM
 
 ## Поддержать проект
 
