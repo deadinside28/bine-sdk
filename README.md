@@ -1,6 +1,12 @@
+<p align="left">
+  <a href="https://discord.gg/hgdauHFrM">
+    <img src="https://img.shields.io/badge/Discord-Join%20the%20Server-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join our Discord" height="36" />
+  </a>
+</p>
+
 # `bine-sdk` — Public C99 ABI, Frontend & Mod SDK (`0BSD`)
 
-> **Russian version:** [README.ru.md](README.ru.md) · **Discord:** https://discord.gg/hgdauHFrM
+> **Russian version:** [README.ru.md](README.ru.md)
 
 `bine-sdk` is the permissive (`0BSD`) public interface repository for the `bine` ecosystem. It has **zero dependencies** on `bine` or `bine-ps4` and defines the stable C99 ABI boundary between the core engine, platform frontends, developer modules, and mods.
 
